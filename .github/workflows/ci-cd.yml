@@ -1,5 +1,5 @@
-# Build and Test always runs. Docker build/push and EC2 deploy run only when credentials
-# (and for deploy, repo variable ENABLE_EC2_DEPLOY) are configured — safe for review-only use.
+# Build and Test always runs. Docker login/build/push run only when GHCR secret is set.
+# EC2 deploy is disabled entirely.
 name: CI/CD Pipeline
 
 on:
@@ -54,9 +54,8 @@ jobs:
         run: mvn clean package -B -DskipTests
 
 
-  # Docker build & push are optional: run only when GHCR credentials are configured.
-  # GitHub Actions does not allow secrets in job-level "if", so we skip login/push inside
-  # the job when DOCKER_GHCR_TOKEN is empty (avoids "interactive login from non-TTY" error).
+  # Docker login, build, and push run only when DOCKER_GHCR_TOKEN is set (no job-level
+  # secret check allowed in GitHub Actions; we gate via step output to avoid interactive login).
   build-docker:
     name: Build Docker Image
     runs-on: ubuntu-latest
@@ -71,14 +70,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # Only log in when DOCKER_GHCR_TOKEN is set; otherwise we build but do not push.
-      - name: Log in to GHCR (optional)
+      - name: Check GHCR token and log in (non-interactive)
         id: ghcr-login
         env:
           DOCKER_GHCR_TOKEN: ${{ secrets.DOCKER_GHCR_TOKEN }}
         run: |
           if [ -z "$DOCKER_GHCR_TOKEN" ]; then
-            echo "GHCR token not configured; Docker image will be built but not pushed (review-friendly)."
+            echo "DOCKER_GHCR_TOKEN not set; skipping Docker login, build, and push."
             echo "logged_in=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -86,6 +84,7 @@ jobs:
           echo "logged_in=true" >> "$GITHUB_OUTPUT"
 
       - name: Build Docker image
+        if: steps.ghcr-login.outputs.logged_in == 'true'
         run: |
           docker build -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest .
 
@@ -94,13 +93,12 @@ jobs:
         run: |
           docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
 
-  # Deploy is disabled by default. Set repo variable ENABLE_EC2_DEPLOY to 'true' and configure
-  # EC2/AWS secrets when you are ready for deployment; otherwise this job is skipped.
+  # EC2 deploy disabled entirely. Re-enable by changing "if: false" when deploy is needed.
   deploy:
     name: Deploy to EC2
     runs-on: ubuntu-latest
     needs: build-docker
-    if: vars.ENABLE_EC2_DEPLOY == 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    if: false
     environment:
       name: ${{ github.event.inputs.environment || 'dev' }}
     
