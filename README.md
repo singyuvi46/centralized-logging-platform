@@ -21,8 +21,8 @@ Applications integrate by writing logs (e.g. NDJSON) to the same volume that Fil
 1. **Clone and enter the repo.**
 
    ```bash
-   git clone <this-repo-url>
-   cd <repo-dir>
+   git clone https://github.com/singyuvi46/centralized-logging-platform.git
+   cd centralized-logging-platform
    ```
 
 2. **Create environment file from template.**
