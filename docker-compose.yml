@@ -1,45 +1,17 @@
+# Centralized logging stack only. No application code.
+# Applications ship logs by writing to the same volume as filebeat (e.g. bind-mount or sidecar).
 services:
-  backend:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: suljhaoo-backend
-    ports:
-      - "8080:8080"
-    environment:
-      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
-      - AWS_PARAMETERSTORE_ENVIRONMENT=${AWS_PARAMETERSTORE_ENVIRONMENT:-dev}
-      - AWS_REGION=${AWS_REGION:-ap-south-1}
-      # Uncomment and set if using IAM user credentials
-      # - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-      # - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-    volumes:
-      # Phase 2: shared with Filebeat sidecar for log shipping (HARD CONTRACT: /apps/logs)
-      - backend-logs:/apps/logs
-      # Optional: Mount AWS credentials if using local credentials file
-      # - ~/.aws:/root/.aws:ro
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/api/health"]
-      interval: 30s
-      timeout: 3s
-      retries: 3
-      start_period: 40s
-    networks:
-      - suljhaoo-network
-
   filebeat:
     image: docker.elastic.co/beats/filebeat:8.15.0
     container_name: suljhaoo-filebeat
     user: root
     volumes:
-      - backend-logs:/apps/logs:ro
+      - app-logs:/apps/logs:ro
       - filebeat-data:/usr/share/filebeat/data
       - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
       - ./tls:/usr/share/filebeat/certs:ro
     command: filebeat -e -strict.perms=false
     depends_on:
-      - backend
       - logstash
     restart: unless-stopped
     networks:
@@ -107,7 +79,6 @@ services:
     environment:
       - SERVER_HOST=0.0.0.0
       - SERVER_PORT=5601
-      # Kibana → Elasticsearch over HTTPS only (no HTTP)
       - ELASTICSEARCH_HOSTS=https://elasticsearch:9200
       - ELASTICSEARCH_USERNAME=kibana_system
       - ELASTICSEARCH_PASSWORD=${KIBANA_SYSTEM_PASSWORD:?Set KIBANA_SYSTEM_PASSWORD in .env}
@@ -137,7 +108,7 @@ services:
       - suljhaoo-network
 
 volumes:
-  backend-logs:
+  app-logs:
   filebeat-data:
   es-data:
   logstash-data:
@@ -145,4 +116,3 @@ volumes:
 networks:
   suljhaoo-network:
     driver: bridge
-

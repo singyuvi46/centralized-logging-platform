@@ -1,45 +1,4 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
-.vscode/
-
-### Config Properties ###
-application-local.properties
-.mvn/
-
-### Local log files (Phase 1: LOG_PATH=./logs/application.log) ###
-logs/
-
-### Phase 2 TLS (dev self-signed; regenerate with tls/gen-certs.sh) ###
+# TLS (generate with tls/gen-certs.sh; do not commit)
 tls/ca.key
 tls/logstash.key
 tls/nginx.key
@@ -52,15 +11,6 @@ tls/nginx.crt
 tls/kibana.crt
 tls/*.csr
 tls/*.srl
-
-### Environment & secrets ###
-.env
-*.env
-env.local
-env.production
-env.dev
-
-### TLS / certificates (additional patterns) ###
 tls/*.key
 tls/*.crt
 tls/ca.*
@@ -68,27 +18,35 @@ tls/elasticsearch.*
 tls/kibana.*
 tls/logstash.*
 tls/nginx.*
-*.pem
-*.jks
-*.p12
 
-### Runtime logs & data ###
+# Environment and secrets
+.env
+*.env
+env.local
+env.production
+env.dev
+
+# Runtime data
 *.log
+logs/
 filebeat-data/
 logstash-data/
 es-data/
 
-### Build & JVM artifacts ###
-*.class
-*.jar
-*.war
-
-### OS / editor ###
+# IDE and OS
+.idea
+.vscode/
+*.iml
+*.ipr
+*.iws
 .DS_Store
 Thumbs.db
 *.swp
 
-### Temporary or generated ###
+# Temporary
 *.pid
 *.tmp
 *.bak
+*.pem
+*.jks
+*.p12
