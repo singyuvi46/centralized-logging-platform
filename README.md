@@ -62,6 +62,6 @@ Applications integrate by writing logs (e.g. NDJSON) to the same volume that Fil
 - **Logging design and operations:** `docs/logging/`
 - **Handoff for reviewers:** `HANDOFF-README.md`
 
-## CI
+## CI/CD
 
-The workflow validates `docker-compose.yml` and checks that required infra files exist. No application build or deploy.
+CI/CD is intentionally disabled for now. This repository is focused on local infra setup and manual testing. CI will be added later when requirements are finalized.
